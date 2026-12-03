@@ -13,9 +13,10 @@ namespace UndisturbedBossFights
     {
         public const string Guid = "UndisturbedBossFights";
         public const string ModName = "UndisturbedBossFights";
-        public const string Version = "1.0.3";
+        public const string Version = "1.0.4";
 
         internal static Synced<bool> DelayRaids;
+        internal static Synced<float> MaxRaidDelay;
         internal static Synced<bool> BlockSpawns;
         internal static Synced<float> SpawnBlockRadius;
         internal static Synced<float> FightDistance;
@@ -47,9 +48,13 @@ namespace UndisturbedBossFights
             DelayRaids = Bind("1 - General", "DelayRaids", true,
                 "While a boss fight is going on, no raid (random event) can start. A raid that was due waits until the fight is over, " +
                 "then the game rolls for it as usual. Raids started from the console are not held back.");
+            MaxRaidDelay = Bind("1 - General", "MaxRaidDelayMinutes", 15f,
+                new ConfigDescription("The longest a raid roll waits for boss fights to end. If fights keep going longer " +
+                    "(for example a boss left alive near a base keeps noticing someone), the roll happens anyway.",
+                    new AcceptableValueRange<float>(1f, 120f)));
             BlockSpawns = Bind("1 - General", "BlockSpawnsNearFight", true,
                 "While a boss fight is going on, no new creatures spawn naturally near the boss or the players fighting it. " +
-                "Creatures already there, the boss's own summons and creatures of a raid that was already running are not affected.");
+                "Creatures already there and the boss's own summons are not affected, and neither are creature nests and other fixed spawners.");
             SpawnBlockRadius = Bind("1 - General", "SpawnBlockRadius", 80f,
                 new ConfigDescription("How close (in meters) to the boss or a player fighting it a new creature may not spawn. " +
                     "The game spawns creatures 40-80 m from a player, so 80 blocks almost all of them.",

@@ -41,7 +41,9 @@ namespace UndisturbedBossFights
                         return;
                     }
                     float left = EventDue(events) - (float)eventTimer.GetValue(events);
-                    args.Context.AddString(RaidPatch.Holding
+                    args.Context.AddString(RaidPatch.HoldingForLogin
+                        ? "A raid roll is due and waits until players have been in the world for 30 seconds."
+                        : RaidPatch.Holding
                         ? "A raid roll is due and waiting for the boss fight to end."
                         : "Next raid roll in " + (left / 60f).ToString("0.0", CultureInfo.InvariantCulture) + " min.");
                 });
@@ -54,6 +56,11 @@ namespace UndisturbedBossFights
                     if (events == null || ZNet.instance == null || !ZNet.instance.IsServer())
                     {
                         args.Context.AddString("Only works on the server (single player or the host).");
+                        return;
+                    }
+                    if (Game.m_eventRate <= 0f)
+                    {
+                        args.Context.AddString("Raids are turned off in this world.");
                         return;
                     }
                     eventTimer.SetValue(events, EventDue(events) - RaidSoonSeconds);

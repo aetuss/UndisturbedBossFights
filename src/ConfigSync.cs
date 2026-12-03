@@ -53,6 +53,9 @@ namespace UndisturbedBossFights
         public void ApplyServer(string text)
         {
             serverValue = (T)TomlTypeConverter.ConvertToValue(text, typeof(T));
+            // Keep the server's value inside the same limits as our own config.
+            AcceptableValueBase limits = Entry.Description.AcceptableValues;
+            if (limits != null) serverValue = (T)limits.Clamp(serverValue);
             hasServerValue = true;
             RaiseChanged();
         }
@@ -96,7 +99,7 @@ namespace UndisturbedBossFights
         {
             if (!IsServer) return;
             foreach (ZNetPeer peer in ZNet.instance.GetPeers())
-                if (peer.m_rpc != null) Send(peer);
+                if (peer.m_rpc != null && peer.IsReady()) Send(peer);
         }
 
         static void Send(ZNetPeer peer)
@@ -140,7 +143,7 @@ namespace UndisturbedBossFights
         static void OnHello(ZRpc rpc, string clientVersion)
         {
             ZNetPeer peer = FindPeer(rpc);
-            if (peer == null) return;
+            if (peer == null || !peer.IsReady()) return;
             peersWithMod.Add(peer.m_uid);
             if (clientVersion != Plugin.Version)
                 Warn(peer.m_playerName + " has UndisturbedBossFights " + clientVersion + ", the server has " + Plugin.Version + ".");
@@ -188,7 +191,8 @@ namespace UndisturbedBossFights
             {
                 if (!__instance.IsServer()) return;
                 ZNetPeer peer = FindPeer(__0);
-                if (peer == null) return;
+                // Vanilla returns early (wrong password, banned, full, ...) before the peer gets its uid.
+                if (peer == null || !peer.IsReady()) return;
                 Send(peer);
                 Plugin.Instance.StartCoroutine(CheckHello(peer));
             }
